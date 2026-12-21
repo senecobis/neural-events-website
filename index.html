@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore how a discrete asynchronous autoencoder turns raw event camera measurements into neural events. Interactive point clouds, patch-level code changes and object detection results.">
+  <title>Neural Events: Discrete Asynchronous Autoencoders for Event-Based Vision</title>
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://senecobis.github.io/neural-events/">
+  <meta property="og:title" content="Neural Events: Discrete Asynchronous Autoencoders for Event-Based Vision">
+  <meta property="og:description" content="Rotate a real event stream, inspect the encoder one event at a time and replay detections on Gen1.">
+  <meta property="og:image" content="https://senecobis.github.io/neural-events/static/images/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Neural Events and a butterfly formed by 29,356 measurements from an event camera">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="citation_title" content="Neural Events: Discrete Asynchronous Autoencoders for Event-Based Vision">
+  <meta name="citation_author" content="Roberto Pellerito">
+  <meta name="citation_author" content="Daniel Gehrig">
+  <meta name="citation_author" content="Shintaro Shiba">
+  <meta name="citation_author" content="Davide Scaramuzza">
+  <meta name="citation_publication_date" content="2026/06/18">
+  <meta name="citation_arxiv_id" content="2606.19835">
+  <meta name="citation_pdf_url" content="https://senecobis.github.io/neural-events/static/neural_events.pdf">
+  <link rel="canonical" href="https://senecobis.github.io/neural-events/">
+  <link rel="icon" href="static/images/mark.svg" type="image/svg+xml">
+  <script>
+    try {
+      const theme = localStorage.getItem('neural-events-theme');
+      if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
+    } catch {}
+    window.eventScenes = [];
+  </script>
+  <link rel="stylesheet" href="static/css/index.css">
+  <noscript>
+    <style>
+      #theme, #menu, .cloud-top, #cloud-canvas, .cloud-info, .viewer-controls,
+      .inspector, .drive, #benchmark, .comparison, #copy, .interactive { display: none; }
+      .cloud-stage { aspect-ratio: auto; }
+      .cloud-stage img { width: 100%; }
+      .still { width: min(100%, 540px); border-radius: 14px; }
+    </style>
+  </noscript>
+  <script defer src="static/data/butterfly.js"></script>
+  <script defer src="static/data/motorbike.js"></script>
+  <script defer src="static/data/helicopter.js"></script>
+  <script defer src="static/data/driving.js"></script>
+  <script defer src="static/js/index.js"></script>
+  <script defer src="static/js/cloud.js"></script>
+  <script defer src="static/js/method.js"></script>
+  <script defer src="static/js/driving.js"></script>
+</head>
+<body>
+  <a class="skip" href="#overview">Skip to content</a>
+  <svg class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-paper" viewBox="0 0 24 24"><path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"/><path d="M13.5 3v5h5M8 12h8m-8 4h6"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .8a11.5 11.5 0 0 0-3.63 22.41c.58.11.79-.24.79-.55v-2.14c-3.21.7-3.88-1.36-3.88-1.36-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.97.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a10.98 10.98 0 0 1 5.78 0c2.2-1.49 3.16-1.18 3.16-1.18.64 1.59.24 2.77.12 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.68.42.36.78 1.06.78 2.14v3.16c0 .31.21.66.8.55A11.5 11.5 0 0 0 12 .8Z"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M5.5 18.5 18 6M6.5 6H18v11.5"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 13.2A9.3 9.3 0 0 1 10.8 3 9.4 9.4 0 1 0 21 13.2Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 7.5h18m-18 9h18"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="i-quote" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2.5 5h8v7.2c0 4.6-2.3 7.1-6.7 7.9l-.6-2.8c2.7-.7 3.7-1.7 3.8-4.1H2.5zm11 0h8v7.2c0 4.6-2.3 7.1-6.7 7.9l-.6-2.8c2.7-.7 3.7-1.7 3.8-4.1h-4.5z"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.5 7.3M3 4.5V11h6.5"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6.8 4.9c0-1.2 1.2-1.8 2.2-1.2l11 7.1a1.4 1.4 0 0 1 0 2.4L9 20.3c-1 .6-2.2 0-2.2-1.2z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5.5 4h4.4v16H5.5zm8.6 0h4.4v16h-4.4z"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M3 14c-3-4 1-8 9-8s12 4 9 8c-1.7 2.4-6.1 3.4-10.5 3.3M12 14l-3.6 3.2L12 20.5"/><path d="M12 3v7" stroke-dasharray="1 3"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12.5" height="13" rx="2"/><path d="M15.5 5V4.5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2V13a2 2 0 0 0 2 2h.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18m6-18v18"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#overview"><img src="static/images/mark.svg" width="37" height="36" alt="">Neural Events</a>
+      <nav id="nav" aria-label="Sections">
+        <a href="#overview" aria-current="location">Overview</a>
+        <a href="#method">Method</a>
+        <a href="#detection">Detection</a>
+        <a href="#results">Results</a>
+        <a href="#BibTeX">Citation</a>
+      </nav>
+      <div class="header-actions">
+        <a class="github" href="https://github.com/uzh-rpg/neural_events" target="_blank" rel="noopener" aria-label="Research code on GitHub, pending release" title="Research code · Pending release">
+          <svg class="icon"><use href="#i-github"/></svg> Code <svg class="icon outgoing"><use href="#i-external"/></svg>
+        </a>
+        <button class="icon-btn" id="theme" aria-label="Switch to dark theme" title="Switch to dark theme">
+          <svg class="icon"><use href="#i-moon"/></svg>
+        </button>
+        <button class="icon-btn" id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav">
+          <svg class="icon"><use href="#i-menu"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="overview" class="hero" aria-labelledby="title">
+      <div class="wrap hero-layout">
+        <div class="intro">
+          <div class="eyebrow">Preprint <span>·</span> 2026</div>
+          <h1 id="title">Neural <span>Events</span></h1>
+          <p class="subtitle">Discrete Asynchronous Autoencoders for Event-Based Vision</p>
+          <div class="authorship">
+            <p class="authors">
+              <a href="https://senecobis.github.io/" target="_blank" rel="noopener">Roberto Pellerito<sup>1</sup></a><span>,</span>
+              <a href="https://danielgehrig18.github.io/" target="_blank" rel="noopener">Daniel Gehrig<sup>2</sup></a><span>,</span>
+              <a href="https://shibashintaro.com/" target="_blank" rel="noopener">Shintaro Shiba<sup>3,4</sup></a><span>,</span>
+              <a href="https://rpg.ifi.uzh.ch/people_scaramuzza.html" target="_blank" rel="noopener">Davide Scaramuzza<sup>1</sup></a>
+            </p>
+            <p class="affiliations">
+              <span><sup>1</sup>University of Zurich</span>
+              <span><sup>2</sup>University of Pennsylvania</span>
+              <span><sup>3</sup>The University of Tokyo</span>
+              <span><sup>4</sup>Keio University</span>
+            </p>
+          </div>
+          <p class="summary">An event camera reports each local change in brightness. Our encoder learns a code for each patch of pixels and emits a <strong>neural event</strong> only when that code changes.</p>
+          <div class="resource-links">
+            <a class="btn primary" href="static/neural_events.pdf" target="_blank" rel="noopener"><svg class="icon"><use href="#i-paper"/></svg> Read paper</a>
+            <a class="btn" href="https://arxiv.org/abs/2606.19835" target="_blank" rel="noopener">arXiv <svg class="icon"><use href="#i-external"/></svg></a>
+            <a class="btn" href="#BibTeX"><svg class="icon"><use href="#i-quote"/></svg> BibTeX</a>
+          </div>
+        </div>
+
+        <div id="cloud-home">
+          <figure class="viewer" id="cloud" aria-label="Interactive event point cloud">
+            <div class="cloud-top">
+              <div class="segmented" role="group" aria-label="Event representation" id="mode">
+                <button data-mode="raw" aria-label="Raw events" aria-pressed="true"><span class="dots raw-dots"></span><span>Raw<span class="events-word"> events</span></span></button>
+                <button data-mode="neural" aria-label="Neural events" aria-pressed="false"><span class="dots neural-dots"></span><span>Neural<span class="events-word"> events</span></span></button>
+                <button data-mode="skipped" aria-label="Skipped events" aria-pressed="false" title="Show only inputs that did not trigger a neural event"><span class="skip-dot"></span>Skipped</button>
+              </div>
+              <div class="view-actions">
+                <button class="icon-btn" id="angle" title="Show the time axis" aria-label="Space–time view" aria-pressed="false"><svg class="icon"><use href="#i-cube"/></svg></button>
+                <button class="icon-btn" id="reset" title="Reset view" aria-label="Reset view"><svg class="icon"><use href="#i-reset"/></svg></button>
+                <button class="icon-btn" id="expand" title="Expand viewer" aria-label="Expand viewer"><svg class="icon"><use href="#i-expand"/></svg></button>
+              </div>
+            </div>
+            <div class="cloud-stage">
+              <canvas id="cloud-canvas" width="690" height="435" tabindex="0" aria-label="3D event cloud. Drag or use arrow keys to rotate, plus and minus to zoom, Home to reset. Click a point or press Enter to inspect the center." aria-describedby="point-info"></canvas>
+              <span id="point-ring" hidden></span>
+              <div id="point-detail" role="group" aria-label="Selected event" hidden>
+                <div>
+                  <strong id="point-code"></strong>
+                  <button class="icon-btn" id="dismiss" aria-label="Deselect event" title="Deselect event"><svg class="icon"><use href="#i-close"/></svg></button>
+                </div>
+                <p id="point-tuple"></p>
+                <button class="link-btn" id="inspect-point"><span>Inspect patch</span> <svg class="icon"><use href="#i-arrow"/></svg></button>
+              </div>
+              <noscript><img src="static/images/point-cloud.png" alt="29,356 brightness changes outline a butterfly. Blue marks increases and pink marks decreases."></noscript>
+            </div>
+            <div class="cloud-info">
+              <span class="rotate-tip"><svg class="icon"><use href="#i-rotate"/></svg><span>Drag<span class="long-tip"> to rotate</span> ·</span> <span class="click-tip">Click a point</span><span class="touch-tip">Tap a point</span></span>
+              <span id="cloud-key">
+                <span class="polarity-key"><span>Brighter</span><span>Darker</span></span>
+                <span class="code-key">Color by code</span>
+              </span>
+              <span id="point-info"><b id="point-count">29,356</b> <span id="point-label">events</span></span>
+            </div>
+            <figcaption class="viewer-controls">
+              <label class="scene-select">
+                <select id="scene" aria-label="Point cloud scene">
+                  <option value="0">Butterfly</option>
+                  <option value="1">Motorbike</option>
+                  <option value="2">Helicopter</option>
+                </select>
+                <svg class="icon"><use href="#i-down"/></svg>
+              </label>
+              <div class="transport">
+                <button class="play" id="cloud-play" title="Play event stream" aria-label="Play event stream"><svg class="icon"><use href="#i-play"/></svg></button>
+                <input type="range" id="time" aria-label="Elapsed time in the event stream" min="0" max="20000" value="20000" step="100">
+                <output for="time" id="elapsed">20.0 ms</output>
+              </div>
+            </figcaption>
+          </figure>
+          <dialog aria-label="Expanded event point cloud" id="cloud-dialog"></dialog>
+        </div>
+      </div>
+      <div class="wrap highlights" aria-label="Highlights from the paper">
+        <div><strong>2.0<span>×</span></strong><span>Gen1 event rate reduction</span></div>
+        <div><strong>0.14 <small>MFLOPs</small></strong><span>Encoding per event</span></div>
+        <div><strong>49.9 <small>mAP</small></strong><span>Gen1 detection</span></div>
+        <div><strong>86.5<span>%</span></strong><span>N-Caltech101 classification</span></div>
+      </div>
+    </section>
+
+    <section class="section" id="method" aria-labelledby="method-title">
+      <div class="wrap">
+        <div class="eyebrow">Method</div>
+        <h2 id="method-title">From pixels to neural events</h2>
+        <p class="lead interactive">Pick a patch and step through its events to see when the code changes.</p>
+        <noscript>
+          <p class="lead">Two RWKV-7 layers update a separate memory for each patch of pixels. They score 64 codes every time a pixel reports a brightness change. A change of code triggers a neural event at the patch center with the original timestamp. Enable JavaScript to explore the recordings.</p>
+        </noscript>
+
+        <article class="inspector panel" id="inspector" tabindex="-1" aria-label="Patch inspector">
+          <div class="inspector-main">
+            <div class="patch-map">
+              <div class="map-heading">
+                <label class="scene-select">
+                  <select id="patch-scene" aria-label="Patch inspector scene">
+                    <option value="0">Butterfly</option>
+                    <option value="1">Motorbike</option>
+                    <option value="2">Helicopter</option>
+                  </select>
+                  <svg class="icon"><use href="#i-down"/></svg>
+                </label>
+                <span class="meta">N-Caltech101</span>
+              </div>
+              <canvas width="720" height="540" tabindex="0" id="patch-map" aria-label="Choose an active patch with a click or the arrow keys"></canvas>
+              <div class="map-foot">
+                <span>Patch <b id="patch-location"></b></span>
+                <button class="link-btn" id="next-patch">Try another patch <svg class="icon"><use href="#i-arrow"/></svg></button>
+              </div>
+            </div>
+            <div class="patch-analysis">
+              <div class="analysis-row">
+                <div>
+                  <h3><span>01</span> Read a pixel</h3>
+                  <p>The camera records position, time and the sign of a brightness change.</p>
+                  <p class="measurement" id="raw-tuple"></p>
+                </div>
+                <div class="pixel-grid" id="pixel-grid" aria-label="4 by 4 patch" role="img"></div>
+              </div>
+              <div class="analysis-row">
+                <div>
+                  <h3><span>02</span> Choose a code</h3>
+                  <p>Two RWKV-7 layers update this patch’s memory and score 64 learned codes. These are the top three.</p>
+                </div>
+                <div class="code-chart" id="rankings" role="group" aria-label="Softmax scores, bars relative to the highest score"></div>
+              </div>
+              <div class="analysis-row">
+                <div>
+                  <h3><span>03</span> Emit on change</h3>
+                  <p id="decision"></p>
+                </div>
+                <div class="decision" id="verdict"></div>
+              </div>
+            </div>
+          </div>
+          <div class="patch-timeline">
+            <div class="timeline-title">
+              <b id="step-count"></b>
+              <span class="timeline-legend"><span><i></i>Emitted</span><span><i></i>Skipped</span></span>
+            </div>
+            <div class="stepper">
+              <button class="icon-btn" id="back-step" aria-label="Previous event" title="Previous event"><svg class="icon"><use href="#i-left"/></svg></button>
+              <div id="patch-steps" role="group" aria-label="Step through events in this patch"></div>
+              <button class="icon-btn" id="forward-step" aria-label="Next event" title="Next event"><svg class="icon"><use href="#i-right"/></svg></button>
+            </div>
+            <p class="sr-only" aria-live="polite" id="step-status"></p>
+          </div>
+        </article>
+        <details class="notes">
+          <summary>How the examples were made <svg class="icon"><use href="#i-down"/></svg></summary>
+          <p>The point clouds and patch inspector use 20 ms excerpts from the <a href="https://doi.org/10.3389/fnins.2015.00437" target="_blank" rel="noopener">N-Caltech101</a> test split. An event camera moved over still pictures to record them. Blue dots mark increases in brightness and pink dots mark decreases. Time runs along the third axis.</p>
+          <p>We ran a Gen1 encoder checkpoint on each excerpt with independent 4 × 4 pixel patches. The viewer replays the highest-scoring codes from this run. It keeps the first nonzero code in each patch and subsequent changes, ignoring zero. Each emitted point moves to the patch center, keeps its original timestamp and takes the color of its code.</p>
+          <p><strong>Skipped</strong> shows only inputs that produced no neural event, at their original positions and polarities. Select one to see whether the encoder repeated a code or chose zero. Times are relative to the start of each excerpt.</p>
+          <p>The paper uses Gumbel-Softmax for training. We saved deterministic softmax scores for these examples so you can replay the same decisions. Bar lengths are relative to the top score. The event counts in the viewer describe the selected excerpt. The 2.0× reduction above comes from the Gen1 experiment in Table 4a.</p>
+        </details>
+        <details class="notes">
+          <summary>How does training reduce the event rate? <svg class="icon"><use href="#i-down"/></svg></summary>
+          <p>During pretraining, a decoder uses the average code in each patch to reconstruct a time surface, a map of how recently each pixel fired. Reconstruction alone can leave the encoder switching back and forth between codes.</p>
+          <p>Two extra losses discourage those switches. <strong>Latent straightening</strong> discourages abrupt changes in the direction of the score trajectory. <strong>Rate alignment</strong> encourages similar scores for successive events that arrive at similar rates.</p>
+          <table class="study">
+            <caption>Gen1 pretraining study · <a href="static/neural_events.pdf#page=9" target="_blank" rel="noopener">Table 4a</a></caption>
+            <thead><tr><th scope="col">Training losses</th><th scope="col">Rate reduction</th><th scope="col">mAP</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Reconstruction</th><td>1.3×</td><td>30.7</td></tr>
+              <tr><th scope="row">Add latent straightening</th><td>1.6×</td><td>33.7</td></tr>
+              <tr><th scope="row">Add rate alignment as well</th><td>2.0×</td><td>45.8</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </div>
+    </section>
+
+    <section class="section alternate" id="detection" aria-labelledby="detection-title">
+      <div class="wrap">
+        <div class="eyebrow">Object detection</div>
+        <h2 id="detection-title">On the road with Gen1</h2>
+        <p class="lead interactive">Replay the same drive with three ways of passing codes to the detector. The boxes show predictions over the raw camera events.</p>
+        <noscript><img class="still" src="static/images/traffic.png" loading="lazy" alt="A Gen1 traffic scene with predicted bounding boxes over the raw event stream"></noscript>
+        <div class="drive panel">
+          <figure>
+            <div class="drive-frame">
+              <canvas id="road" width="912" height="720" aria-label="Gen1 event camera replay with predicted bounding boxes"></canvas>
+              <span id="drive-error" hidden>Could not load the recording. Check that the data files are beside the page.</span>
+            </div>
+            <figcaption class="transport">
+              <button class="play" id="drive-play" aria-label="Play driving sequence" title="Play driving sequence"><svg class="icon"><use href="#i-play"/></svg></button>
+              <input type="range" id="drive-time" aria-label="Driving sequence time" min="0" max="79" step="1" value="0">
+              <output for="drive-time" id="drive-elapsed">0.00 s</output>
+            </figcaption>
+          </figure>
+          <div class="drive-options">
+            <div class="map-heading">
+              <div class="segmented" id="drive-clip" role="group" aria-label="Driving sequence">
+                <button data-clip="0" aria-pressed="true">Traffic</button>
+                <button data-clip="1" aria-pressed="false">Crossing</button>
+              </div>
+              <span class="meta">Gen1 · 304 × 240</span>
+            </div>
+            <h3>Which codes reach the detector?</h3>
+            <fieldset class="policies">
+              <legend class="sr-only">Filtering policy</legend>
+              <label><input type="radio" name="policy" value="0" checked><span>Code changes</span><b></b></label>
+              <label><input type="radio" name="policy" value="1"><span>All codes</span><b></b></label>
+              <label><input type="radio" name="policy" value="2"><span>Random 50% drop</span><b></b></label>
+            </fieldset>
+            <p class="fine" id="drive-stats"></p>
+            <div class="drive-cutoff">
+              <label for="confidence">Minimum confidence</label><output for="confidence" id="cutoff">45%</output>
+              <input type="range" id="confidence" min="45" max="95" value="45" step="1">
+            </div>
+            <div class="predictions" id="predictions"></div>
+          </div>
+        </div>
+        <a class="link-btn full-video" href="https://rpg.ifi.uzh.ch/neural_events/static/videos_/gen1_experiment.mp4" target="_blank" rel="noopener">Watch the full experiment <span>(MP4, 134 MB)</span> <svg class="icon"><use href="#i-external"/></svg></a>
+        <details class="notes">
+          <summary>About this replay <svg class="icon"><use href="#i-down"/></svg></summary>
+          <p>These are saved predictions from a separate <a href="https://www.prophesee.ai/2020/01/24/prophesee-gen1-automotive-detection-dataset/" target="_blank" rel="noopener">Gen1</a> validation run. The detector looks back 500 ms and processes up to 500 events per patch. Each displayed frame shows the last 60 ms of pixel activity for clarity. Brighter points are more recent. The replay samples a prediction every 50 ms.</p>
+          <p>Each policy starts with the same sampled code assignments. The code-change run keeps the first assignment and subsequent changes in each patch, including transitions to and from code zero. The other policies keep all assignments or drop each with probability 0.5. Counts are for the current window. The confidence control filters saved predictions after non-maximum suppression.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="results" aria-labelledby="results-title">
+      <div class="wrap">
+        <div class="eyebrow">Results</div>
+        <h2 id="results-title">Detection and classification</h2>
+        <p class="lead interactive">Compare methods on three datasets. Higher scores are better.</p>
+        <noscript>
+          <p class="lead">Neural Events achieves 49.9 mAP on Gen1, 25.0 mAP on DSEC and 73.0 mAP on N-Caltech101. For classification on N-Caltech101 it reaches 86.5% accuracy. See <a class="link-btn" href="static/neural_events.pdf#page=7">Tables 1–3 in the paper</a>.</p>
+        </noscript>
+        <div class="segmented benchmarks" id="benchmark" aria-label="Benchmark" role="group">
+          <button data-result="gen1" aria-pressed="true">Gen1</button>
+          <button data-result="dsec" aria-pressed="false">DSEC</button>
+          <button data-result="caltech" aria-pressed="false">N-Caltech101 detection</button>
+          <button data-result="classification" aria-pressed="false">N-Caltech101 classification</button>
+        </div>
+        <div class="comparison">
+          <div id="result-description" aria-live="polite">
+            <h3 id="task"></h3>
+            <p id="finding"></p>
+            <a id="source" class="link-btn" href="static/neural_events.pdf#page=7" target="_blank" rel="noopener"><span></span><svg class="icon"><use href="#i-external"/></svg></a>
+          </div>
+          <table class="chart">
+            <caption class="sr-only">Selected methods from the paper</caption>
+            <thead><tr><th scope="col">Method</th><th id="metric" scope="col">mAP</th></tr></thead>
+            <tbody id="scores"></tbody>
+          </table>
+        </div>
+        <details class="notes abstract" id="abstract">
+          <summary>Read the abstract <svg class="icon"><use href="#i-down"/></svg></summary>
+          <p>Event cameras capture dynamic scenes with exceptional temporal fidelity by representing them as a continuous stream of microsecond resolution events. Each individual event, however, only carries minimal semantic value, merely signaling a localized brightness change. To derive meaningful signals, downstream algorithms need to quickly integrate cues from a potentially massive torrent of low-information events. Current architectures, however, are easily overwhelmed, struggling to balance capturing fine-grained temporal dynamics and maintaining a manageable data throughput.</p>
+          <p>This paper proposes a framework to re-tokenize event streams into a small set of highly informative neural events, each representing a local spatio-temporal context window with a discrete learnable code. Every time this code flips, a neural event is triggered, yielding a highly compressed data stream. We demonstrate that, across object detection and classification, networks trained on neural events are on par or surpass the performance of state-of-the-art approaches while reducing the event rate by a factor of 2.0.</p>
+        </details>
+      </div>
+    </section>
+    <section id="BibTeX" class="section alternate citation" aria-labelledby="citation-title">
+      <div class="wrap">
+        <div class="eyebrow">Citation</div>
+        <div class="citation-heading">
+          <h2 id="citation-title">BibTeX</h2>
+          <div>
+            <a class="icon-btn" href="static/neural-events.bib" id="download" download="neural-events.bib" aria-label="Download BibTeX file" title="Download BibTeX file"><svg class="icon"><use href="#i-download"/></svg></a>
+            <button class="btn" id="copy"><svg class="icon"><use href="#i-copy"/></svg><span aria-live="polite">Copy BibTeX</span></button>
+          </div>
+        </div>
+        <pre tabindex="0"><code id="bib">@article{Pellerito2026NeuralEvents,
+  title={Neural Events: Discrete Asynchronous Autoencoders for Event-Based Vision},
+  author={Pellerito, Roberto and Gehrig, Daniel and Shiba, Shintaro and Scaramuzza, Davide},
+  journal={arXiv preprint arXiv:2606.19835},
+  year={2026}
+}</code></pre>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a href="https://rpg.ifi.uzh.ch/" target="_blank" rel="noopener"><img src="static/images/mark.svg" width="30" height="30" alt="">Robotics and Perception Group · University of Zurich</a>
+      <a class="site-source" href="https://github.com/senecobis/neural-events" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>Site source</a>
+      <a href="#overview">Back to top <svg class="icon"><use href="#i-up"/></svg></a>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,7 @@
+.DS_Store
+*.swp
+*.zip
+.env
+.env.*
+__pycache__/
+node_modules/
