@@ -865,6 +865,12 @@ footer .site-source { margin-left: auto; }
   footer a:last-child { font-size: 0; gap: 0; padding: 8px; }
   footer a .icon { width: 20px; height: 20px; }
 }
+@media (max-width: 480px) {
+  footer .wrap { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+  footer a:first-child { grid-column: 1/-1; text-wrap: balance; }
+  footer .site-source { margin-left: 0; justify-self: start; padding: 6px 4px; }
+  footer a:last-child { font-size: 12px; gap: 6px; padding: 6px 0; }
+}
 @media (max-width: 398px) {
   .rotate-tip .icon { display: none; }
   .cloud-info { gap: 4px; padding-inline: 11px; }
