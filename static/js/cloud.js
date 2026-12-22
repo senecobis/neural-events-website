@@ -83,9 +83,10 @@
     const cy = Math.cos(view.yaw);
     const sp = Math.sin(view.pitch);
     const cp = Math.cos(view.pitch);
-    const dx = 120 * Math.abs(cy) + halfDepth * Math.abs(sy);
-    const dy = 120 * Math.abs(sy * sp) + 90 * Math.abs(cp) + halfDepth * Math.abs(sp * cy);
-    const pad = width < 450 ? 14 + 7 * Math.abs(sy) : 21;
+    const halfW = scene.width / 2, halfH = scene.height / 2;
+    const dx = halfW * Math.abs(cy) + halfDepth * Math.abs(sy);
+    const dy = halfW * Math.abs(sy * sp) + halfH * Math.abs(cp) + halfDepth * Math.abs(sp * cy);
+    const pad = width < 450 ? 18 + 4 * Math.abs(sy) : 21;
     const scale = Math.min((width / 2 - pad) / dx, (height / 2 - pad) / dy) * view.zoom;
     const x0 = width / 2;
     const y0 = height / 2 + 3;
@@ -103,8 +104,8 @@
       const o = idx * 5;
       const emitted = prefix[idx] !== prefix[idx+1];
       const rawX = points[o], rawY = points[o + 1];
-      const x = rawX - 119.5 + mix * (1.5 - (rawX & 3));
-      const y = rawY - 89.5 + mix * (1.5 - (rawY & 3));
+      const x = rawX - halfW + .5 + mix * (1.5 - (rawX & 3));
+      const y = rawY - halfH + .5 + mix * (1.5 - (rawY & 3));
       const z = (2 * times[idx] / duration - 1) * halfDepth;
       const px = x0 + scale * (x * cy + z * sy);
       const py = y0 + scale * (y * cp + (x * sy - z * cy) * sp);
@@ -122,7 +123,7 @@
     ctx.globalCompositeOperation = 'destination-over';
 
     // Reference planes are always placed behind the sample.
-    const edgeX = (sy < 0 ? -1 : 1) * 120;
+    const edgeX = (sy < 0 ? -1 : 1) * halfW;
     function line(x, y, z, x2, y2, z2) {
       ctx.moveTo(...project(x,y,z));
       ctx.lineTo(...project(x2,y2,z2));
@@ -131,47 +132,47 @@
     ctx.lineWidth = .8;
     ctx.globalAlpha = .47;
     ctx.beginPath();
-    for (let x = -120; x <= 120; x += 30) {
-      line(x, -90, farZ, x, 90, farZ);
-      line(x, 90, farZ, x, 90, -farZ);
+    for (let x = -halfW; x <= halfW; x += halfW / 4) {
+      line(x, -halfH, farZ, x, halfH, farZ);
+      line(x, halfH, farZ, x, halfH, -farZ);
     }
-    for (let y = -90; y <= 90; y += 30) {
-      line(-120, y, farZ, 120, y, farZ);
+    for (let y = -halfH; y <= halfH; y += halfH / 3) {
+      line(-halfW, y, farZ, halfW, y, farZ);
       line(edgeX, y, farZ, edgeX, y, -farZ);
     }
     for (let k = -2; k <= 2; k++) {
       const z = k / 2 * halfDepth;
-      line(-120, 90, z, 120, 90, z);
-      line(edgeX, -90, z, edgeX, 90, z);
+      line(-halfW, halfH, z, halfW, halfH, z);
+      line(edgeX, -halfH, z, edgeX, halfH, z);
     }
     ctx.stroke();
     ctx.globalAlpha = .9;
     ctx.lineWidth = 1;
     ctx.beginPath();
-    line(-120, -90, farZ, 120, -90, farZ);
-    line(-120, 90, farZ, 120, 90, farZ);
-    line(-120, -90, farZ, -120, 90, farZ);
-    line(120, -90, farZ, 120, 90, farZ);
-    line(edgeX, -90, -farZ, edgeX, 90, -farZ);
-    line(-120, 90, -farZ, 120, 90, -farZ);
-    line(edgeX, -90, farZ, edgeX, -90, -farZ);
-    line(edgeX, 90, farZ, edgeX, 90, -farZ);
-    line(-edgeX, 90, farZ, -edgeX, 90, -farZ);
+    line(-halfW, -halfH, farZ, halfW, -halfH, farZ);
+    line(-halfW, halfH, farZ, halfW, halfH, farZ);
+    line(-halfW, -halfH, farZ, -halfW, halfH, farZ);
+    line(halfW, -halfH, farZ, halfW, halfH, farZ);
+    line(edgeX, -halfH, -farZ, edgeX, halfH, -farZ);
+    line(-halfW, halfH, -farZ, halfW, halfH, -farZ);
+    line(edgeX, -halfH, farZ, edgeX, -halfH, -farZ);
+    line(edgeX, halfH, farZ, edgeX, halfH, -farZ);
+    line(-edgeX, halfH, farZ, -edgeX, halfH, -farZ);
     ctx.stroke();
     ctx.fillStyle = label;
     ctx.font = 'italic 14px Georgia, serif';
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'center';
-    let pt = project(0, 90, sp * cy < 0 ? halfDepth : -halfDepth);
+    let pt = project(0, halfH, sp * cy < 0 ? halfDepth : -halfDepth);
     ctx.fillText('x', pt[0], pt[1] + 10);
-    pt = project(-120 * Math.sign(cy || 1), 0, (sy < 0 ? 1 : -1) * halfDepth);
+    pt = project(-halfW * Math.sign(cy || 1), 0, (sy < 0 ? 1 : -1) * halfDepth);
     ctx.fillText('y', pt[0] - 10, pt[1]);
     ctx.globalCompositeOperation = 'source-over';
     if (Math.abs(scale * sy * halfDepth) > 27 && Math.abs(cy) > .36 && view.zoom <= 1.01) {
       // Label the outer time edge only where the two endpoints are distinct.
-      const side = sy * sp < 0 ? -120 : 120;
-      const start = project(side, 90, -halfDepth);
-      const end = project(side, 90, halfDepth);
+      const side = sy * sp < 0 ? -halfW : halfW;
+      const start = project(side, halfH, -halfDepth);
+      const end = project(side, halfH, halfDepth);
       ctx.strokeStyle = accent;
       ctx.fillStyle = accent;
       ctx.font = '500 ' + (width < 450 ? 10 : 11) + 'px JetBrains, monospace';
@@ -183,16 +184,16 @@
       ctx.fillText('0 ms', start[0], start[1] + 10);
       ctx.fillText(duration / 1000 + ' ms', end[0], end[1] + 10);
     } else {
-      pt = project(120 * Math.sign(cy || 1), 90, 0);
+      pt = project(halfW * Math.sign(cy || 1), halfH, 0);
       ctx.fillText('t', pt[0] + Math.max(10, Math.abs(scale * sy * halfDepth)), pt[1] + 8);
     }
     if (cutoff < scene.count && (Math.abs(sy) > .22 || Math.abs(sp) > .22)) {
       const z = (2 * Number(time.value) / duration - 1) * halfDepth;
       ctx.beginPath();
-      line(-120,-90,z,120,-90,z);
-      line(120,-90,z,120,90,z);
-      line(120,90,z,-120,90,z);
-      line(-120,90,z,-120,-90,z);
+      line(-halfW,-halfH,z,halfW,-halfH,z);
+      line(halfW,-halfH,z,halfW,halfH,z);
+      line(halfW,halfH,z,-halfW,halfH,z);
+      line(-halfW,halfH,z,-halfW,-halfH,z);
       ctx.strokeStyle = accent;
       ctx.globalAlpha = .5;
       ctx.stroke();
@@ -303,13 +304,19 @@
     if (resetButton.contains(document.elementFromPoint(event.clientX, event.clientY))) reset();
   });
   byId('scene').addEventListener('change', event => chooseScene(Number(event.target.value)));
-  document.addEventListener('scenechange', event => {
-    byId('scene').value = String(event.detail);
-    scene = scenes[event.detail];
-    pause();
-    reset();
+  function changeScene(id) {
+    scene = scenes[id];
+    byId('scene').value = String(id);
+    byId('cloud-dataset').textContent = scene.dataset;
+    byId('cloud-scene').textContent = scene.name;
+    canvas.setAttribute('aria-describedby', 'cloud-dataset cloud-scene point-info');
     time.max = scene.duration;
     seek(scene.duration);
+  }
+  document.addEventListener('scenechange', event => {
+    pause();
+    reset();
+    changeScene(event.detail);
   });
 
   function deselect() {
@@ -492,5 +499,5 @@
   document.addEventListener('themechange', () => { readColors(); invalidate(); });
   new ResizeObserver(invalidate).observe(canvas);
   document.fonts.ready.then(invalidate);
-  seek(scene.duration);
+  changeScene(0);
 })();

@@ -100,8 +100,9 @@ window.NeuralEvents = (() => {
   // Only the encoder rankings are precomputed. Apply the actual change trigger
   // in time order, maintaining the previous nonzero code separately per patch.
   function unpack(recording) {
-    const { name, count, duration, kept, source } = recording;
-    const points = decode(recording.points);
+    const { name, count, duration, kept, source, dataset, width, height } = recording;
+    const cols = width / 4, rows = height / 4;
+    const points = new Uint16Array(decode(recording.points));
     const ranking = new DataView(decode(recording.ranking).buffer);
     if (points.length !== 5 * count || ranking.byteLength !== 8 * count) {
       throw new Error('Incomplete event recording in ' + source);
@@ -110,10 +111,13 @@ window.NeuralEvents = (() => {
     const times = new Uint16Array(count);
     const previous = new Uint8Array(count);
     const prefix = new Uint32Array(count + 1);
-    const last = new Uint8Array(60 * 45);
+    const last = new Uint8Array(cols * rows);
     for (let i = 0; i < count; i++) {
       const off = i * 5;
-      const patch = (points[off] >> 2) + 60 * (points[off + 1] >> 2);
+      // Gen1 spans 304 columns. The spare high bit beside the code stores x ≥ 256.
+      points[off] += (points[off + 4] & 128) << 1;
+      points[off + 4] &= 127;
+      const patch = (points[off] >> 2) + cols * (points[off + 1] >> 2);
       const code = points[off + 4] & 63;
       times[i] = points[off + 2] + 256 * points[off + 3];
       if (!patches.has(patch)) patches.set(patch, []);
@@ -124,11 +128,22 @@ window.NeuralEvents = (() => {
       prefix[i + 1] = prefix[i] + Number(emit);
     }
     if (prefix[count] !== kept) throw new Error('Unexpected emission count in ' + source);
-    return { name, count, duration, source, points, ranking, patches, times, previous, prefix };
+    return { name, count, duration, source, dataset, width, height, cols, rows, points, ranking, patches, times, previous, prefix };
   }
 
   const scenes = window.eventScenes.map(unpack);
   delete window.eventScenes;
+  const picker = byId('scene');
+  const patchPicker = byId('patch-scene');
+  for (const [i, scene] of scenes.entries()) {
+    picker.add(new Option(scene.dataset + ' · ' + scene.name, i));
+    if (patchPicker.lastElementChild?.label !== scene.dataset) {
+      const group = document.createElement('optgroup');
+      group.label = scene.dataset;
+      patchPicker.append(group);
+    }
+    patchPicker.lastElementChild.append(new Option(scene.name, i));
+  }
   const theme = byId('theme');
   const html = document.documentElement;
   function displayTheme() {
@@ -176,64 +191,6 @@ window.NeuralEvents = (() => {
   window.addEventListener('scroll', markSection, { passive: true });
   window.addEventListener('resize', markSection);
   markSection();
-
-  // Values from Tables 1–3 of the linked June 2026 preprint.
-  const comparisons = {
-    gen1: {
-      title: 'Gen1 object detection', table: 2, page: 7,
-      text: 'TokSwinT reaches 49.9 mAP. Building the event representation takes 0.14 MFLOPs per event, compared with 2.32 for EVA-L. These costs exclude the detector.',
-      rows: [['TokSwinT', 49.9], ['GET', 47.9], ['EVA-L', 47.7], ['RVT-B', 47.2], ['HMNet-L3', 47.1], ['DAGr-S', 30.4]]
-    },
-    dsec: {
-      title: 'DSEC object detection', table: 1, page: 7,
-      text: 'With neural events, the asynchronous DAGr-S detector reaches 25.0 mAP using only events. The three image-based baselines also receive camera frames.',
-      rows: [['Events + YOLOX', 40.2], ['Events + YOLOv3', 28.7], ['TokDAGr-S', 25], ['Inception + SSD', 18.4], ['DAGr-S', 14]]
-    },
-    caltech: {
-      title: 'N-Caltech101 object detection', table: 2, page: 7,
-      text: 'TokSwinT detects objects at 73.0 mAP on N-Caltech101. This task requires both a class prediction and a bounding box.',
-      rows: [['TokSwinT', 73], ['DAGr-S', 70.2], ['AsyNet', 64.3], ['AEGNN', 59.5], ['YOLE', 39.8], ['NVS-S', 34.6]]
-    },
-    classification: {
-      title: 'N-Caltech101 classification', table: 3, page: 8,
-      text: 'After pretraining on Gen1 and fine-tuning on N-Caltech101, Neural Events classifies 86.5% of the examples correctly. This is within 0.1 percentage point of E2VID.',
-      rows: [['E2VID', 86.6], ['Neural Events', 86.5], ['EVA-L', 86.3], ['Pillar', 85.3], ['Matrix-LSTM', 84.3], ['EST', 83.7]]
-    }
-  };
-
-  function showResults(button) {
-    const key = button.dataset.result;
-    const data = comparisons[key];
-    segment(byId('benchmark'), button);
-    byId('task').textContent = data.title;
-    byId('finding').textContent = data.text;
-    byId('source').href = 'static/neural_events.pdf#page=' + data.page;
-    byId('source').querySelector('span').textContent = 'Table ' + data.table + ' in the paper';
-    const percent = key === 'classification';
-    byId('metric').textContent = percent ? 'Accuracy' : 'mAP';
-    byId('scores').replaceChildren(...data.rows.map(([name, value]) => {
-      const row = document.createElement('tr');
-      const ours = name.startsWith('Tok') || name === 'Neural Events';
-      if (ours) row.className = 'ours';
-      const method = document.createElement('th');
-      method.scope = 'row';
-      method.textContent = name + (ours && !percent ? ' (ours)' : '');
-      const score = document.createElement('td');
-      const scoreLine = document.createElement('div');
-      const bar = document.createElement('i');
-      const scale = Math.ceil(data.rows[0][1] / 10) * 10;
-      bar.style.setProperty('--width', (100 * value / scale) + '%');
-      const valueLabel = document.createElement('span');
-      valueLabel.textContent = value.toFixed(1) + (percent ? '%' : '');
-      scoreLine.append(bar, valueLabel);
-      score.append(scoreLine);
-      row.append(method, score);
-      return row;
-    }));
-  }
-  const tabs = byId('benchmark').querySelectorAll('button');
-  tabs.forEach(tab => tab.addEventListener('click', () => showResults(tab)));
-  showResults(tabs[0]);
 
   const copy = byId('copy');
   const code = byId('bib');

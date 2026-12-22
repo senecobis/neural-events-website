@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore how a discrete asynchronous autoencoder turns raw event camera measurements into neural events. Interactive point clouds, patch-level code changes and object detection results.">
+  <meta name="description" content="Explore how a discrete asynchronous autoencoder turns raw event camera measurements into neural events. Inspect a Gen1 event cloud and explore detection and EventBind classification on four datasets.">
   <title>Neural Events: Discrete Asynchronous Autoencoders for Event-Based Vision</title>
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://senecobis.github.io/neural-events/">
+  <meta property="og:url" content="https://senecobis.github.io/neural-events-website/">
   <meta property="og:title" content="Neural Events: Discrete Asynchronous Autoencoders for Event-Based Vision">
-  <meta property="og:description" content="Rotate a real event stream, inspect the encoder one event at a time and replay detections on Gen1.">
-  <meta property="og:image" content="https://senecobis.github.io/neural-events/static/images/preview.png">
+  <meta property="og:description" content="Explore a Gen1 event stream, inspect the learned codes and try EventBind classification on N-Caltech101.">
+  <meta property="og:image" content="https://senecobis.github.io/neural-events-website/static/images/preview.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Neural Events and a butterfly formed by 29,356 measurements from an event camera">
+  <meta property="og:image:alt" content="Neural Events and a car outlined by 21,377 events from a Gen1 recording">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="citation_title" content="Neural Events: Discrete Asynchronous Autoencoders for Event-Based Vision">
   <meta name="citation_author" content="Roberto Pellerito">
@@ -20,9 +20,10 @@
   <meta name="citation_author" content="Shintaro Shiba">
   <meta name="citation_author" content="Davide Scaramuzza">
   <meta name="citation_publication_date" content="2026/06/18">
+  <meta name="citation_conference_title" content="International Conference on Learning Representations (ICLR 2027)">
   <meta name="citation_arxiv_id" content="2606.19835">
-  <meta name="citation_pdf_url" content="https://senecobis.github.io/neural-events/static/neural_events.pdf">
-  <link rel="canonical" href="https://senecobis.github.io/neural-events/">
+  <meta name="citation_pdf_url" content="https://senecobis.github.io/neural-events-website/static/neural_events.pdf">
+  <link rel="canonical" href="https://senecobis.github.io/neural-events-website/">
   <link rel="icon" href="static/images/mark.svg" type="image/svg+xml">
   <script>
     try {
@@ -41,6 +42,9 @@
       .still { width: min(100%, 540px); border-radius: 14px; }
     </style>
   </noscript>
+  <script defer src="static/data/car.js"></script>
+  <script defer src="static/data/cyclist.js"></script>
+  <script defer src="static/data/street.js"></script>
   <script defer src="static/data/butterfly.js"></script>
   <script defer src="static/data/motorbike.js"></script>
   <script defer src="static/data/helicopter.js"></script>
@@ -49,6 +53,8 @@
   <script defer src="static/js/cloud.js"></script>
   <script defer src="static/js/method.js"></script>
   <script defer src="static/js/driving.js"></script>
+  <script defer src="static/data/examples.js"></script>
+  <script defer src="static/js/experiments.js"></script>
 </head>
 <body>
   <a class="skip" href="#overview">Skip to content</a>
@@ -85,6 +91,7 @@
         <a href="#overview" aria-current="location">Overview</a>
         <a href="#method">Method</a>
         <a href="#detection">Detection</a>
+        <a href="#eventbind">EventBind</a>
         <a href="#results">Results</a>
         <a href="#BibTeX">Citation</a>
       </nav>
@@ -106,7 +113,7 @@
     <section id="overview" class="hero" aria-labelledby="title">
       <div class="wrap hero-layout">
         <div class="intro">
-          <div class="eyebrow">Preprint <span>·</span> 2026</div>
+          <div class="eyebrow">ICLR <span>·</span> 2027</div>
           <h1 id="title">Neural <span>Events</span></h1>
           <p class="subtitle">Discrete Asynchronous Autoencoders for Event-Based Vision</p>
           <div class="authorship">
@@ -156,7 +163,7 @@
                 <p id="point-tuple"></p>
                 <button class="link-btn" id="inspect-point"><span>Inspect patch</span> <svg class="icon"><use href="#i-arrow"/></svg></button>
               </div>
-              <noscript><img src="static/images/point-cloud.png" alt="29,356 brightness changes outline a butterfly. Blue marks increases and pink marks decreases."></noscript>
+              <noscript><img src="static/images/point-cloud.png" alt="21,377 brightness changes outline a passing car in a Gen1 scene. Blue marks increases and pink marks decreases."></noscript>
             </div>
             <div class="cloud-info">
               <span class="rotate-tip"><svg class="icon"><use href="#i-rotate"/></svg><span>Drag<span class="long-tip"> to rotate</span> ·</span> <span class="click-tip">Click a point</span><span class="touch-tip">Tap a point</span></span>
@@ -164,15 +171,12 @@
                 <span class="polarity-key"><span>Brighter</span><span>Darker</span></span>
                 <span class="code-key">Color by code</span>
               </span>
-              <span id="point-info"><b id="point-count">29,356</b> <span id="point-label">events</span></span>
+              <span id="point-info"><b id="point-count">21,377</b> <span id="point-label">events</span></span>
             </div>
             <figcaption class="viewer-controls">
-              <label class="scene-select">
-                <select id="scene" aria-label="Point cloud scene">
-                  <option value="0">Butterfly</option>
-                  <option value="1">Motorbike</option>
-                  <option value="2">Helicopter</option>
-                </select>
+              <label class="scene-select cloud-picker">
+                <span class="scene-name" aria-hidden="true"><span id="cloud-dataset">Gen1</span><span id="cloud-scene">Car</span></span>
+                <select id="scene" aria-label="Point cloud scene"></select>
                 <svg class="icon"><use href="#i-down"/></svg>
               </label>
               <div class="transport">
@@ -186,10 +190,10 @@
         </div>
       </div>
       <div class="wrap highlights" aria-label="Highlights from the paper">
-        <div><strong>2.0<span>×</span></strong><span>Gen1 event rate reduction</span></div>
-        <div><strong>0.14 <small>MFLOPs</small></strong><span>Encoding per event</span></div>
-        <div><strong>49.9 <small>mAP</small></strong><span>Gen1 detection</span></div>
-        <div><strong>86.5<span>%</span></strong><span>N-Caltech101 classification</span></div>
+        <a href="#rate-study"><strong>2.0<span>×</span></strong><span>Gen1 event rate reduction</span></a>
+        <a href="#method"><strong>0.14 <small>MFLOPs</small></strong><span>TokSwinT-S encoding per event</span></a>
+        <a href="#gen1"><strong>52.8 <small>mAP</small></strong><span>Gen1 · TokSwinT-L</span></a>
+        <a href="#eventbind"><strong>95.8<span>%</span></strong><span>N-Caltech101 · TokEventBind</span></a>
       </div>
     </section>
 
@@ -207,16 +211,12 @@
             <div class="patch-map">
               <div class="map-heading">
                 <label class="scene-select">
-                  <select id="patch-scene" aria-label="Patch inspector scene">
-                    <option value="0">Butterfly</option>
-                    <option value="1">Motorbike</option>
-                    <option value="2">Helicopter</option>
-                  </select>
+                  <select id="patch-scene" aria-label="Patch inspector scene"></select>
                   <svg class="icon"><use href="#i-down"/></svg>
                 </label>
-                <span class="meta">N-Caltech101</span>
+                <span class="meta" id="patch-dataset">Gen1</span>
               </div>
-              <canvas width="720" height="540" tabindex="0" id="patch-map" aria-label="Choose an active patch with a click or the arrow keys"></canvas>
+              <canvas width="912" height="720" tabindex="0" id="patch-map" aria-label="Choose an active patch with a click or the arrow keys"></canvas>
               <div class="map-foot">
                 <span>Patch <b id="patch-location"></b></span>
                 <button class="link-btn" id="next-patch">Try another patch <svg class="icon"><use href="#i-arrow"/></svg></button>
@@ -262,17 +262,17 @@
         </article>
         <details class="notes">
           <summary>How the examples were made <svg class="icon"><use href="#i-down"/></svg></summary>
-          <p>The point clouds and patch inspector use 20 ms excerpts from the <a href="https://doi.org/10.3389/fnins.2015.00437" target="_blank" rel="noopener">N-Caltech101</a> test split. An event camera moved over still pictures to record them. Blue dots mark increases in brightness and pink dots mark decreases. Time runs along the third axis.</p>
+          <p>The point clouds and patch inspector show 20 ms excerpts from two test sets. <a href="https://www.prophesee.ai/2020/01/24/prophesee-gen1-automotive-detection-dataset/" target="_blank" rel="noopener">Gen1</a> captures road scenes at 304 × 240 pixels. For <a href="https://doi.org/10.3389/fnins.2015.00437" target="_blank" rel="noopener">N-Caltech101</a>, a 240 × 180 pixel event camera moved over still pictures. Blue dots mark increases in brightness and pink dots mark decreases. Time runs along the third axis.</p>
           <p>We ran a Gen1 encoder checkpoint on each excerpt with independent 4 × 4 pixel patches. The viewer replays the highest-scoring codes from this run. It keeps the first nonzero code in each patch and subsequent changes, ignoring zero. Each emitted point moves to the patch center, keeps its original timestamp and takes the color of its code.</p>
           <p><strong>Skipped</strong> shows only inputs that produced no neural event, at their original positions and polarities. Select one to see whether the encoder repeated a code or chose zero. Times are relative to the start of each excerpt.</p>
           <p>The paper uses Gumbel-Softmax for training. We saved deterministic softmax scores for these examples so you can replay the same decisions. Bar lengths are relative to the top score. The event counts in the viewer describe the selected excerpt. The 2.0× reduction above comes from the Gen1 experiment in Table 4a.</p>
         </details>
-        <details class="notes">
+        <details class="notes" id="rate-study">
           <summary>How does training reduce the event rate? <svg class="icon"><use href="#i-down"/></svg></summary>
           <p>During pretraining, a decoder uses the average code in each patch to reconstruct a time surface, a map of how recently each pixel fired. Reconstruction alone can leave the encoder switching back and forth between codes.</p>
           <p>Two extra losses discourage those switches. <strong>Latent straightening</strong> discourages abrupt changes in the direction of the score trajectory. <strong>Rate alignment</strong> encourages similar scores for successive events that arrive at similar rates.</p>
           <table class="study">
-            <caption>Gen1 pretraining study · <a href="static/neural_events.pdf#page=9" target="_blank" rel="noopener">Table 4a</a></caption>
+            <caption>Gen1 pretraining study · <a href="static/neural_events.pdf#page=10" target="_blank" rel="noopener">Table 4a</a></caption>
             <thead><tr><th scope="col">Training losses</th><th scope="col">Rate reduction</th><th scope="col">mAP</th></tr></thead>
             <tbody>
               <tr><th scope="row">Reconstruction</th><td>1.3×</td><td>30.7</td></tr>
@@ -330,36 +330,140 @@
           <summary>About this replay <svg class="icon"><use href="#i-down"/></svg></summary>
           <p>These are saved predictions from a separate <a href="https://www.prophesee.ai/2020/01/24/prophesee-gen1-automotive-detection-dataset/" target="_blank" rel="noopener">Gen1</a> validation run. The detector looks back 500 ms and processes up to 500 events per patch. Each displayed frame shows the last 60 ms of pixel activity for clarity. Brighter points are more recent. The replay samples a prediction every 50 ms.</p>
           <p>Each policy starts with the same sampled code assignments. The code-change run keeps the first assignment and subsequent changes in each patch, including transitions to and from code zero. The other policies keep all assignments or drop each with probability 0.5. Counts are for the current window. The confidence control filters saved predictions after non-maximum suppression.</p>
+          <p>In the paper’s <a href="static/neural_events.pdf#page=9" target="_blank" rel="noopener">Gen1 delay experiment</a>, forwarding only changes reduced detection delay from 126 ms to 94.7 ms at similar recall. Dropping half the codes at random yielded 163 ms.</p>
         </details>
       </div>
     </section>
 
-    <section class="section" id="results" aria-labelledby="results-title">
+    <section class="section" id="eventbind" aria-labelledby="bind-title">
+      <div class="wrap">
+        <div class="eyebrow">Classification · N-Caltech101</div>
+        <h2 id="bind-title">Recognizing objects with EventBind</h2>
+        <p class="lead interactive">Choose a recording, then switch between EventBind and its Neural Events variant. Each model ranks 101 class names by how closely they match the recording.</p>
+        <noscript>
+          <p class="lead">TokEventBind feeds neural features into EventBind. On N-Caltech101, TokEventBind achieves 95.8% accuracy and EventBind achieves 93.7%.</p>
+          <img class="still" src="static/data/examples/bind-camera.webp" loading="lazy" alt="An N-Caltech101 recording of a camera, drawn from changes in brightness">
+        </noscript>
+        <div class="bind panel interactive">
+          <figure class="bind-input">
+            <div class="map-heading">
+              <div class="segmented" role="group" aria-label="Recording view" id="bind-view">
+                <button aria-pressed="true"><i class="dots raw-dots"></i>Events</button>
+                <button aria-pressed="false"><i class="dots neural-dots"></i>Neural codes</button>
+              </div>
+              <span class="meta" id="bind-count"></span>
+            </div>
+            <div class="bind-frame">
+              <img id="bind-image" width="240" height="180" loading="lazy" src="static/data/examples/bind-camera.webp" alt="Camera event recording">
+            </div>
+            <figcaption id="bind-samples" role="group" aria-label="Choose an N-Caltech101 example"></figcaption>
+          </figure>
+          <div class="bind-output">
+            <div id="bind-model" class="segmented" aria-label="Classification model" role="group">
+              <button aria-pressed="false">EventBind</button>
+              <button aria-pressed="true">+ Neural Events</button>
+            </div>
+            <div id="bind-outcome" aria-live="polite" aria-atomic="true">
+              <p class="meta">Top match</p>
+              <h3 id="bind-match"></h3>
+              <p id="bind-truth"></p>
+            </div>
+            <table class="chart" id="bind-chart">
+              <caption class="sr-only">Top four text matches for this recording</caption>
+              <thead><tr><th scope="col">Class name</th><th scope="col">Cosine similarity</th></tr></thead>
+              <tbody id="bind-scores"></tbody>
+            </table>
+            <p class="fine">A higher score means a closer match. These examples come from separate evaluation runs.</p>
+            <a class="link-btn" id="bind-results" href="#classification">Compare published accuracies <svg class="icon"><use href="#i-arrow"/></svg></a>
+          </div>
+        </div>
+        <details class="notes">
+          <summary>How do events match a class name? <svg class="icon"><use href="#i-down"/></svg></summary>
+          <p><a href="https://github.com/jiazhou-garland/EventBind" target="_blank" rel="noopener">EventBind</a> learns a shared space for events, images and text. At test time it compares an event recording with text prompts for each class. The closest prompt gives the predicted label. The table shows cosine similarities, which can range from −1 to 1.</p>
+          <p>The demo compares the original ViT-B/32 checkpoint with a separately trained model that feeds learned patch features into the EventBind backbone. Both process up to five groups of 20,000 events from the same held-out recording. We computed the similarities offline, conditioning the text prompts on each example individually.</p>
+          <p><strong>Events</strong> shows accumulated increases and decreases in brightness. <strong>Neural codes</strong> colors each 4 × 4 patch by the code with the greatest total assignment weight across the recording. Brighter patches contain more activity. The view controls change the illustration. The model buttons change the scores.</p>
+          <p>Compare the last two butterfly recordings to see how the rankings change. The full N-Caltech101 classification experiment in <a href="static/neural_events.pdf#page=9" target="_blank" rel="noopener">Table 3</a> reports 95.8% accuracy for TokEventBind and 93.7% for EventBind.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="section alternate" id="results" aria-labelledby="results-title">
       <div class="wrap">
         <div class="eyebrow">Results</div>
         <h2 id="results-title">Detection and classification</h2>
-        <p class="lead interactive">Compare methods on three datasets. Higher scores are better.</p>
+        <p class="lead interactive">Compare the published scores and explore examples from each dataset.</p>
         <noscript>
-          <p class="lead">Neural Events achieves 49.9 mAP on Gen1, 25.0 mAP on DSEC and 73.0 mAP on N-Caltech101. For classification on N-Caltech101 it reaches 86.5% accuracy. See <a class="link-btn" href="static/neural_events.pdf#page=7">Tables 1–3 in the paper</a>.</p>
+          <p class="lead">Neural Events achieves 52.8 mAP on Gen1, 25.0 on DSEC, 55.5 on EvDET200K and 73.0 on N-Caltech101. See <a class="link-btn" href="static/neural_events.pdf#page=7">Tables 1–3</a> and <a class="link-btn" href="static/neural_events.pdf#page=23">Table 8</a>.</p>
+          <img class="still" src="static/data/examples/dsec-1.webp" loading="lazy" alt="DSEC street scene in Interlaken">
+          <img class="still" src="static/data/examples/evdet-1.webp" loading="lazy" alt="EvDET200K basketball scene">
         </noscript>
         <div class="segmented benchmarks" id="benchmark" aria-label="Benchmark" role="group">
-          <button data-result="gen1" aria-pressed="true">Gen1</button>
-          <button data-result="dsec" aria-pressed="false">DSEC</button>
-          <button data-result="caltech" aria-pressed="false">N-Caltech101 detection</button>
-          <button data-result="classification" aria-pressed="false">N-Caltech101 classification</button>
+          <button id="gen1" data-result="gen1" aria-pressed="false">Gen1</button>
+          <button id="dsec" data-result="dsec" aria-pressed="false">DSEC</button>
+          <button id="evdet200k" data-result="evdet" aria-pressed="true">EvDET200K</button>
+          <button id="n-caltech101" data-result="caltech" aria-pressed="false">N-Caltech101 detection</button>
+          <button id="classification" data-result="classification" aria-pressed="false">N-Caltech101 classification</button>
         </div>
         <div class="comparison">
-          <div id="result-description" aria-live="polite">
-            <h3 id="task"></h3>
-            <p id="finding"></p>
-            <a id="source" class="link-btn" href="static/neural_events.pdf#page=7" target="_blank" rel="noopener"><span></span><svg class="icon"><use href="#i-external"/></svg></a>
+          <figure class="example panel">
+            <div class="map-heading">
+              <div class="segmented" role="group" aria-label="Example view" id="sample-view">
+                <button aria-pressed="true"><i class="dots raw-dots"></i>Events</button>
+                <button aria-pressed="false"><i class="dots neural-dots"></i><span id="map-label">Features</span></button>
+              </div>
+              <label class="scene-select" id="overlay-label">
+                <select id="overlay" aria-label="Object boxes">
+                  <option value="labels">Labels</option>
+                  <option value="predictions">Predictions</option>
+                  <option value="off">No boxes</option>
+                </select>
+                <svg class="icon"><use href="#i-down"/></svg>
+              </label>
+            </div>
+            <div class="sample-stage">
+              <div id="sample-frame">
+                <img id="sample-image" src="static/data/examples/evdet-1.webp" width="1280" height="720" alt="Basketball on EvDET200K" loading="lazy">
+                <div id="boxes" aria-hidden="true"></div>
+              </div>
+            </div>
+            <figcaption>
+              <div class="sample-info" aria-live="polite" aria-atomic="true">
+                <strong id="sample-name"></strong>
+                <span id="sample-info"></span>
+                <span class="sr-only" id="box-list"></span>
+              </div>
+              <div class="sample-controls">
+                <button class="icon-btn" id="prev-sample" aria-label="Previous example" title="Previous example"><svg class="icon"><use href="#i-left"/></svg></button>
+                <span class="meta" id="sample-index"></span>
+                <button class="icon-btn" id="next-sample" aria-label="Next example" title="Next example"><svg class="icon"><use href="#i-right"/></svg></button>
+              </div>
+            </figcaption>
+          </figure>
+          <div class="result-pane">
+            <div id="result-description" aria-live="polite">
+              <h3 id="task"></h3>
+              <p id="finding"></p>
+            </div>
+            <div class="segmented" role="group" id="metric-picker" aria-label="EvDET200K detection metric" hidden>
+              <button aria-pressed="true">mAP</button>
+              <button aria-pressed="false">AP50</button>
+              <button aria-pressed="false">AP75</button>
+            </div>
+            <table class="chart">
+              <caption class="sr-only" id="score-caption">Selected methods from the paper</caption>
+              <thead><tr><th scope="col">Method</th><th id="metric" scope="col">mAP</th></tr></thead>
+              <tbody id="scores"></tbody>
+            </table>
+            <a id="source" class="link-btn" href="static/neural_events.pdf#page=23" target="_blank" rel="noopener"><span></span><svg class="icon"><use href="#i-external"/></svg></a>
           </div>
-          <table class="chart">
-            <caption class="sr-only">Selected methods from the paper</caption>
-            <thead><tr><th scope="col">Method</th><th id="metric" scope="col">mAP</th></tr></thead>
-            <tbody id="scores"></tbody>
-          </table>
         </div>
+        <details class="notes">
+          <summary>About the examples and scores <svg class="icon"><use href="#i-down"/></svg></summary>
+          <p>The tables show selected methods from the <a href="https://arxiv.org/abs/2606.19835v2" target="_blank" rel="noopener">December 2026 revision</a>. Detection uses mean average precision (mAP). AP50 and AP75 require at least 50% or 75% overlap between predicted and reference boxes, measured by intersection over union. Classification measures the fraction of correct top-ranked labels.</p>
+          <p>On <a href="https://www.prophesee.ai/2020/01/24/prophesee-gen1-automotive-detection-dataset/" target="_blank" rel="noopener">Gen1</a>, <a href="https://dsec.ifi.uzh.ch/dsec-detection/" target="_blank" rel="noopener">DSEC</a> and <a href="https://doi.org/10.3389/fnins.2015.00437" target="_blank" rel="noopener">N-Caltech101</a> detection, the colored map shows the most frequently emitted nonzero code per 4 × 4 patch from the demonstration encoder. Brightness tracks the number of emissions. The outlines show dataset labels. Very small boxes are omitted in the driving scenes.</p>
+          <p>In Table 8, † denotes a vHeat encoder with a Transformer decoder. On <a href="https://github.com/Event-AHU/OpenEvDET" target="_blank" rel="noopener">EvDET200K</a>, the feature map projects the detector’s 128 input channels onto three principal components shared across the examples. Switch between reference labels and predictions from a separate MvHeat-Det run with neural features. The run filters boxes below 4,500 square pixels. We show predictions with at least 50% confidence.</p>
+          <p>The illustrations cover selected test examples. The scores come from the paper’s full evaluations and stay fixed as you change examples.</p>
+        </details>
         <details class="notes abstract" id="abstract">
           <summary>Read the abstract <svg class="icon"><use href="#i-down"/></svg></summary>
           <p>Event cameras capture dynamic scenes with exceptional temporal fidelity by representing them as a continuous stream of microsecond resolution events. Each individual event, however, only carries minimal semantic value, merely signaling a localized brightness change. To derive meaningful signals, downstream algorithms need to quickly integrate cues from a potentially massive torrent of low-information events. Current architectures, however, are easily overwhelmed, struggling to balance capturing fine-grained temporal dynamics and maintaining a manageable data throughput.</p>
@@ -367,7 +471,7 @@
         </details>
       </div>
     </section>
-    <section id="BibTeX" class="section alternate citation" aria-labelledby="citation-title">
+    <section id="BibTeX" class="section citation" aria-labelledby="citation-title">
       <div class="wrap">
         <div class="eyebrow">Citation</div>
         <div class="citation-heading">
@@ -377,11 +481,12 @@
             <button class="btn" id="copy"><svg class="icon"><use href="#i-copy"/></svg><span aria-live="polite">Copy BibTeX</span></button>
           </div>
         </div>
-        <pre tabindex="0"><code id="bib">@article{Pellerito2026NeuralEvents,
+        <pre tabindex="0"><code id="bib">@inproceedings{Pellerito2027NeuralEvents,
   title={Neural Events: Discrete Asynchronous Autoencoders for Event-Based Vision},
   author={Pellerito, Roberto and Gehrig, Daniel and Shiba, Shintaro and Scaramuzza, Davide},
-  journal={arXiv preprint arXiv:2606.19835},
-  year={2026}
+  booktitle={International Conference on Learning Representations},
+  year={2027},
+  url={https://arxiv.org/abs/2606.19835}
 }</code></pre>
       </div>
     </section>
@@ -389,7 +494,7 @@
   <footer>
     <div class="wrap">
       <a href="https://rpg.ifi.uzh.ch/" target="_blank" rel="noopener"><img src="static/images/mark.svg" width="30" height="30" alt="">Robotics and Perception Group · University of Zurich</a>
-      <a class="site-source" href="https://github.com/senecobis/neural-events" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>Site source</a>
+      <a class="site-source" href="https://github.com/senecobis/neural-events-website" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>Site source</a>
       <a href="#overview">Back to top <svg class="icon"><use href="#i-up"/></svg></a>
     </div>
   </footer>

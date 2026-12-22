@@ -8,7 +8,15 @@
   const cells = Array.from({ length: 16 }, () => document.createElement('span'));
   const grid = byId('pixel-grid');
   grid.replaceChildren(...cells);
-  const examples = [[633, 614, 460, 579], [1280, 1390, 819, 1421], [1099, 1526, 1713, 1227]];
+  // Patches with a short sequence containing both changes and repeats.
+  const examples = {
+    Car: [2320, 2755, 2334, 2774],
+    Cyclist: [2015, 2072, 2337, 2936],
+    Street: [2241, 2984, 2185, 2924],
+    Butterfly: [633, 614, 460, 579],
+    Motorbike: [1280, 1390, 819, 1421],
+    Helicopter: [1099, 1526, 1713, 1227]
+  };
   const buttonPrev = byId('back-step');
   const buttonNext = byId('forward-step');
   let scene;
@@ -23,19 +31,19 @@
     const ink = key => css.getPropertyValue(key).trim();
     const points = scene.points;
     ctx.save();
-    ctx.scale(canvas.width / 240, canvas.height / 180);
-    ctx.clearRect(0, 0, 240, 180);
+    ctx.scale(canvas.width / scene.width, canvas.height / scene.height);
+    ctx.clearRect(0, 0, scene.width, scene.height);
     ctx.strokeStyle = ink('--grid');
     ctx.lineWidth = .23;
     ctx.globalAlpha = .4;
     ctx.beginPath();
-    for (let x = 4; x < 240; x += 4) {
+    for (let x = 4; x < scene.width; x += 4) {
       ctx.moveTo(x, 0);
-      ctx.lineTo(x, 180);
+      ctx.lineTo(x, scene.height);
     }
-    for (let y = 4; y < 180; y += 4) {
+    for (let y = 4; y < scene.height; y += 4) {
       ctx.moveTo(0, y);
-      ctx.lineTo(240, y);
+      ctx.lineTo(scene.width, y);
     }
     ctx.stroke();
     const colors = [ink('--off'), ink('--on')];
@@ -44,8 +52,8 @@
       ctx.fillStyle = colors[points[i + 4] >> 6];
       ctx.fillRect(points[i], points[i + 1], 1, 1);
     }
-    const cx = patch % 60 * 4 + 2;
-    const cy = Math.floor(patch / 60) * 4 + 2;
+    const cx = patch % scene.cols * 4 + 2;
+    const cy = Math.floor(patch / scene.cols) * 4 + 2;
     ctx.globalAlpha = 1;
     ctx.beginPath();
     ctx.arc(cx, cy, 9, 0, Math.PI * 2);
@@ -119,7 +127,7 @@
   function selectPatch(id, example = false, selected = null) {
     patch = id;
     indices = scene.patches.get(patch);
-    byId('patch-location').textContent = '(' + patch % 60 + ', ' + Math.floor(patch / 60) + ')';
+    byId('patch-location').textContent = '(' + patch % scene.cols + ', ' + Math.floor(patch / scene.cols) + ')';
     steps.replaceChildren(...indices.map((i, j) => {
       const button = document.createElement('button');
       button.className = emitted(i) ? 'kept' : 'skipped';
@@ -138,14 +146,17 @@
   function changeScene(id) {
     selector.value = String(id);
     scene = scenes[id];
-    selectPatch(examples[id][0], true);
+    canvas.width = 3 * scene.width;
+    canvas.height = 3 * scene.height;
+    byId('patch-dataset').textContent = scene.dataset;
+    selectPatch(examples[scene.name][0], true);
   }
   document.addEventListener('scenechange', event => changeScene(event.detail));
   selector.addEventListener('change', () => chooseScene(Number(selector.value)));
   document.addEventListener('inspectevent', event => {
     const i = event.detail;
     const x = scene.points[5 * i], y = scene.points[5 * i + 1];
-    selectPatch((x >> 2) + 60 * (y >> 2), false, i);
+    selectPatch((x >> 2) + scene.cols * (y >> 2), false, i);
     // Keep the controls in reach on a phone, where the sensor map stacks above.
     const panel = byId('inspector');
     panel.focus({ preventScroll: true });
@@ -157,7 +168,7 @@
   });
   document.addEventListener('themechange', drawMap);
   byId('next-patch').addEventListener('click', () => {
-    const list = examples[selector.value];
+    const list = examples[scene.name];
     selectPatch(list[(list.indexOf(patch) + 1) % list.length], true);
   });
   buttonPrev.addEventListener('click', () => inspect(step - 1));
@@ -172,8 +183,8 @@
   function nearest(x, y, dx = 0, dy = 0) {
     let best = Infinity, id = patch;
     for (const key of scene.patches.keys()) {
-      const rx = key % 60 - x;
-      const ry = Math.floor(key / 60) - y;
+      const rx = key % scene.cols - x;
+      const ry = Math.floor(key / scene.cols) - y;
       if ((dx || dy) && rx * dx + ry * dy <= 0) continue;
       const distance = rx * rx + ry * ry + 2 * Math.abs(rx * dy - ry * dx);
       if (distance < best) { best = distance; id = key; }
@@ -182,14 +193,14 @@
   }
   canvas.addEventListener('click', event => {
     const rect = canvas.getBoundingClientRect();
-    nearest((event.clientX - rect.left) / rect.width * 60 - .5,
-            (event.clientY - rect.top) / rect.height * 45 - .5);
+    nearest((event.clientX - rect.left) / rect.width * scene.cols - .5,
+            (event.clientY - rect.top) / rect.height * scene.rows - .5);
   });
   canvas.addEventListener('keydown', event => {
     const directions = { ArrowRight: [1,0], ArrowLeft: [-1,0], ArrowUp: [0,-1], ArrowDown: [0,1] };
     if (!directions[event.key]) return;
     event.preventDefault();
-    nearest(patch % 60, Math.floor(patch / 60), ...directions[event.key]);
+    nearest(patch % scene.cols, Math.floor(patch / scene.cols), ...directions[event.key]);
   });
   changeScene(0);
 })();
