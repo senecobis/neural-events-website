@@ -1,14 +1,16 @@
 # Neural Events
 
-**Discrete Asynchronous Autoencoders for Event-Based Vision** · ICLR 2027
+**Discrete Asynchronous Autoencoders for Event-Based Vision** · Accepted at ICLR 2027
 
 [Roberto Pellerito](https://senecobis.github.io/), [Daniel Gehrig](https://danielgehrig18.github.io/), [Shintaro Shiba](https://shibashintaro.com/) and [Davide Scaramuzza](https://rpg.ifi.uzh.ch/people_scaramuzza.html)
 
-[**Explore the interactive website**](https://senecobis.github.io/neural-events-website/) · [Paper](https://arxiv.org/abs/2606.19835v2) · [BibTeX](static/neural-events.bib) · [Research repository](https://github.com/uzh-rpg/neural_events)
+[**Explore the interactive website**](https://senecobis.github.io/neural-events-website/) · [Paper](https://arxiv.org/pdf/2606.19835) · [BibTeX](static/neural-events.bib) · [Research repository](https://github.com/uzh-rpg/neural_events)
 
 [![A passing car outlined by a Gen1 event camera on the Neural Events project page](static/images/preview.png)](https://senecobis.github.io/neural-events-website/)
 
 An event camera reports changes in brightness at individual pixels. Our encoder maintains a memory for each patch of pixels. When a patch’s learned code changes, the encoder emits a neural event.
+
+The authors are affiliated with the [University of Zurich](https://www.uzh.ch/en.html), the [University of Pennsylvania](https://www.upenn.edu/), [The University of Tokyo](https://www.u-tokyo.ac.jp/en/) and [Keio University](https://www.keio.ac.jp/en/). Hover over an author or focus their name with the keyboard to highlight their university logos.
 
 ## Interactive experiments
 

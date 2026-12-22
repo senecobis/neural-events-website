@@ -227,14 +227,69 @@ h1 span {
   max-width: 20em;
   text-wrap: balance;
 }
-.authorship { margin-block: 27px 23px; }
+.authorship { margin-block: 25px 21px; container-type: inline-size; }
 .authors { font-size: clamp(15px, 1.15vw, 16.5px); font-weight: 580; line-height: 1.75; letter-spacing: -.015em; text-wrap: balance; }
-.authors a, .affiliations span { white-space: nowrap; }
-.authors a:hover { color: var(--accent); }
+.authors a { white-space: nowrap; }
 .authors span { margin-right: 6px; }
 sup { font-size: .7em; line-height: 0; vertical-align: super; padding: 0 1px; color: var(--accent); font-weight: 620; }
-.affiliations { display: flex; flex-wrap: wrap; gap: 1px 16px; font-size: 14px; color: var(--muted); margin-top: 7px; max-width: 490px; line-height: 1.65; }
-.affiliations sup { margin-right: 2px; }
+.affiliations {
+  display: grid;
+  grid-template-columns: 1.02fr .83fr 1.09fr 1.24fr;
+  align-items: center;
+  gap: 7px clamp(15px, 1.4vw, 21px);
+  max-width: 566px;
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  font-size: 15px;
+}
+.affiliations a {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  border-radius: 3px;
+}
+.affiliations sup { align-self: start; line-height: 1; padding-top: 3px; }
+.affiliations img { width: 100%; height: auto; }
+.affiliations a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--gradient);
+  transform: scaleX(0);
+  transition: transform .18s;
+}
+/* Use the same author relationships for keyboard focus and pointer hover. */
+.authors a:is(:hover, :focus-visible),
+.authorship:has(#uzh:is(:hover, :focus-visible)) [aria-describedby~="uzh"],
+.authorship:has(#penn:is(:hover, :focus-visible)) [aria-describedby~="penn"],
+.authorship:has(#utokyo:is(:hover, :focus-visible)) [aria-describedby~="utokyo"],
+.authorship:has(#keio:is(:hover, :focus-visible)) [aria-describedby~="keio"] { color: var(--accent); }
+.affiliations a:is(:hover, :focus-visible)::after,
+.authors:has([aria-describedby~="uzh"]:is(:hover, :focus-visible)) + ol #uzh::after,
+.authors:has([aria-describedby~="penn"]:is(:hover, :focus-visible)) + ol #penn::after,
+.authors:has([aria-describedby~="utokyo"]:is(:hover, :focus-visible)) + ol #utokyo::after,
+.authors:has([aria-describedby~="keio"]:is(:hover, :focus-visible)) + ol #keio::after { transform: scaleX(1); }
+[data-theme=dark] .affiliations {
+  --accent: #5646e5;
+  --gradient: linear-gradient(108deg, #4b59f9, #784af6, #c449ca, #f55082);
+  background: #f7f8fd;
+  box-shadow: 0 0 0 8px #f7f8fd;
+  border-radius: 4px;
+}
+@container (max-width: 485px) {
+  .affiliations {
+    grid-template-columns: 1fr 1.08fr;
+    column-gap: clamp(18px, 8cqi, 36px);
+    max-width: 360px;
+  }
+  .affiliations li:nth-child(1) img { width: 93%; }
+  .affiliations li:nth-child(2) img { width: 67%; }
+}
 .summary { font-size: clamp(16px, 1.25vw, 17.8px); color: var(--text); max-width: 32em; line-height: 1.58; letter-spacing: -.008em; }
 .summary strong { font-weight: 630; color: var(--ink); }
 .resource-links { display: flex; gap: 12px; margin-top: 30px; }
@@ -819,7 +874,6 @@ footer .site-source { margin-left: auto; }
   .github { padding-right: 12px; }
   nav { gap: 19px; }
   .authorship { margin: 20px 0 18px; }
-  .affiliations { font-size: 13px; gap: 0 10px; }
   .resource-links { margin-top: 24px; }
   .resource-links .btn { font-size: 14px; height: 42px; padding-inline: 14px; gap: 6px; }
   .cloud-top { padding: 12px 12px 0; gap: 5px; }
@@ -862,13 +916,13 @@ footer .site-source { margin-left: auto; }
   nav a[aria-current] { background: var(--accent-bg); }
   .hero-layout { display: flex; flex-direction: column; align-items: stretch; text-align: center; gap: 0; padding: 42px 0; }
   .intro { display: contents; }
-  .intro .eyebrow, .affiliations, .resource-links { justify-content: center; }
+  .intro .eyebrow, .resource-links { justify-content: center; }
   .intro .eyebrow::after { content: ""; display: block; width: 26px; height: 2px; background: var(--gradient); transform: scaleX(-1); margin-left: 2px; }
   h1 { font-size: clamp(42px, 10.8vw, 72px); margin: 13px 0; }
   .subtitle { font-size: clamp(20px, 4vw, 29px); margin-inline: auto; }
   .authorship { margin: 19px 0 0; }
   .authors { font-size: 16px; }
-  .affiliations { margin: 7px auto 0; font-size: 14px; gap: 0 14px; }
+  .affiliations { margin: 17px auto 0; }
   .resource-links { margin-top: 21px; gap: 12px; }
   .resource-links .btn { padding: 0 19px; }
   #cloud-home { margin-top: 32px; text-align: left; }
@@ -917,7 +971,7 @@ footer .site-source { margin-left: auto; }
   .subtitle { max-width: 420px; font-size: clamp(18px, 4.95vw, 23px); }
   .authors { font-size: clamp(13px, 3.6vw, 15px); }
   .authors span { margin-right: 3px; }
-  .affiliations { font-size: clamp(11px, 3.1vw, 13px); margin-top: 6px; gap: 0 9px; }
+  .affiliations { margin-top: 15px; row-gap: 3px; }
   .resource-links { gap: 8px; margin-top: 19px; }
   .resource-links .btn { font-size: 13px; padding: 0 12px; border-radius: 10px; gap: 6px; height: 41px; }
   .resource-links .btn.primary { padding: 0 14px; }

@@ -3,26 +3,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore how a discrete asynchronous autoencoder turns raw event camera measurements into neural events. Inspect a Gen1 event cloud and explore detection and EventBind classification on four datasets.">
+  <meta name="description" content="Neural Events, accepted at ICLR 2027. Explore a Gen1 event cloud and try interactive object detection and EventBind classification on four datasets.">
   <title>Neural Events: Discrete Asynchronous Autoencoders for Event-Based Vision</title>
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://senecobis.github.io/neural-events-website/">
   <meta property="og:title" content="Neural Events: Discrete Asynchronous Autoencoders for Event-Based Vision">
-  <meta property="og:description" content="Explore a Gen1 event stream, inspect the learned codes and try EventBind classification on N-Caltech101.">
+  <meta property="og:description" content="Accepted at ICLR 2027. Explore a Gen1 event stream, inspect the learned codes and try EventBind classification on N-Caltech101.">
   <meta property="og:image" content="https://senecobis.github.io/neural-events-website/static/images/preview.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Neural Events and a car outlined by 21,377 events from a Gen1 recording">
+  <meta property="og:image:alt" content="Neural Events, accepted at ICLR 2027, with the authors’ university logos and a car outlined by 21,377 Gen1 events">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="citation_title" content="Neural Events: Discrete Asynchronous Autoencoders for Event-Based Vision">
   <meta name="citation_author" content="Roberto Pellerito">
+  <meta name="citation_author_institution" content="Robotics and Perception Group, University of Zurich">
   <meta name="citation_author" content="Daniel Gehrig">
+  <meta name="citation_author_institution" content="University of Pennsylvania">
   <meta name="citation_author" content="Shintaro Shiba">
+  <meta name="citation_author_institution" content="The University of Tokyo">
+  <meta name="citation_author_institution" content="Keio University">
   <meta name="citation_author" content="Davide Scaramuzza">
+  <meta name="citation_author_institution" content="Robotics and Perception Group, University of Zurich">
   <meta name="citation_publication_date" content="2026/06/18">
   <meta name="citation_conference_title" content="International Conference on Learning Representations (ICLR 2027)">
   <meta name="citation_arxiv_id" content="2606.19835">
   <meta name="citation_pdf_url" content="https://senecobis.github.io/neural-events-website/static/neural_events.pdf">
+  <link rel="alternate" type="application/pdf" href="https://arxiv.org/pdf/2606.19835" title="Paper on arXiv">
   <link rel="canonical" href="https://senecobis.github.io/neural-events-website/">
   <link rel="icon" href="static/images/mark.svg" type="image/svg+xml">
   <script>
@@ -113,22 +119,30 @@
     <section id="overview" class="hero" aria-labelledby="title">
       <div class="wrap hero-layout">
         <div class="intro">
-          <div class="eyebrow">ICLR <span>·</span> 2027</div>
+          <div class="eyebrow">Accepted at ICLR 2027</div>
           <h1 id="title">Neural <span>Events</span></h1>
           <p class="subtitle">Discrete Asynchronous Autoencoders for Event-Based Vision</p>
           <div class="authorship">
             <p class="authors">
-              <a href="https://senecobis.github.io/" target="_blank" rel="noopener">Roberto Pellerito<sup>1</sup></a><span>,</span>
-              <a href="https://danielgehrig18.github.io/" target="_blank" rel="noopener">Daniel Gehrig<sup>2</sup></a><span>,</span>
-              <a href="https://shibashintaro.com/" target="_blank" rel="noopener">Shintaro Shiba<sup>3,4</sup></a><span>,</span>
-              <a href="https://rpg.ifi.uzh.ch/people_scaramuzza.html" target="_blank" rel="noopener">Davide Scaramuzza<sup>1</sup></a>
+              <a href="https://senecobis.github.io/" target="_blank" rel="noopener" aria-describedby="uzh">Roberto Pellerito<sup aria-hidden="true">1</sup></a><span>,</span>
+              <a href="https://danielgehrig18.github.io/" target="_blank" rel="noopener" aria-describedby="penn">Daniel Gehrig<sup aria-hidden="true">2</sup></a><span>,</span>
+              <a href="https://shibashintaro.com/" target="_blank" rel="noopener" aria-describedby="utokyo keio">Shintaro Shiba<sup aria-hidden="true">3,4</sup></a><span>,</span>
+              <a href="https://rpg.ifi.uzh.ch/people_scaramuzza.html" target="_blank" rel="noopener" aria-describedby="uzh">Davide Scaramuzza<sup aria-hidden="true">1</sup></a>
             </p>
-            <p class="affiliations">
-              <span><sup>1</sup>University of Zurich</span>
-              <span><sup>2</sup>University of Pennsylvania</span>
-              <span><sup>3</sup>The University of Tokyo</span>
-              <span><sup>4</sup>Keio University</span>
-            </p>
+            <ol class="affiliations" aria-label="Author affiliations" role="list">
+              <li><a id="uzh" href="https://www.uzh.ch/en.html" target="_blank" rel="noopener">
+                <sup aria-hidden="true">1</sup><img src="static/images/universities/uzh.svg" alt="University of Zurich" title="University of Zurich" width="157" height="49">
+              </a></li>
+              <li><a id="penn" href="https://www.upenn.edu/" target="_blank" rel="noopener">
+                <sup aria-hidden="true">2</sup><img src="static/images/universities/penn.svg" alt="University of Pennsylvania" title="University of Pennsylvania" width="273" height="88">
+              </a></li>
+              <li><a id="utokyo" href="https://www.u-tokyo.ac.jp/en/" target="_blank" rel="noopener">
+                <sup aria-hidden="true">3</sup><img src="static/images/universities/utokyo.png" alt="The University of Tokyo" title="The University of Tokyo" width="1500" height="505">
+              </a></li>
+              <li><a id="keio" href="https://www.keio.ac.jp/en/" target="_blank" rel="noopener">
+                <sup aria-hidden="true">4</sup><img src="static/images/universities/keio.svg" alt="Keio University" title="Keio University" width="136" height="24">
+              </a></li>
+            </ol>
           </div>
           <p class="summary">An event camera reports each local change in brightness. Our encoder learns a code for each patch of pixels and emits a <strong>neural event</strong> only when that code changes.</p>
           <div class="resource-links">
