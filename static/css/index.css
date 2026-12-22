@@ -265,10 +265,10 @@ sup { font-size: .7em; line-height: 0; vertical-align: super; padding: 0 1px; co
 }
 /* Use the same author relationships for keyboard focus and pointer hover. */
 .authors a:is(:hover, :focus-visible),
-.authorship:has(#uzh:is(:hover, :focus-visible)) [aria-describedby~="uzh"],
-.authorship:has(#penn:is(:hover, :focus-visible)) [aria-describedby~="penn"],
-.authorship:has(#utokyo:is(:hover, :focus-visible)) [aria-describedby~="utokyo"],
-.authorship:has(#keio:is(:hover, :focus-visible)) [aria-describedby~="keio"] { color: var(--accent); }
+.authorship:has(#uzh:hover, #uzh:focus-visible) [aria-describedby~="uzh"],
+.authorship:has(#penn:hover, #penn:focus-visible) [aria-describedby~="penn"],
+.authorship:has(#utokyo:hover, #utokyo:focus-visible) [aria-describedby~="utokyo"],
+.authorship:has(#keio:hover, #keio:focus-visible) [aria-describedby~="keio"] { color: var(--accent); }
 .affiliations a:is(:hover, :focus-visible)::after,
 .authors:has([aria-describedby~="uzh"]:is(:hover, :focus-visible)) + ol #uzh::after,
 .authors:has([aria-describedby~="penn"]:is(:hover, :focus-visible)) + ol #penn::after,
