@@ -614,6 +614,7 @@ h3 { font-size: 21px; font-weight: 640; line-height: 1.25; letter-spacing: -.025
 .bind-input, .example { container-type: inline-size; }
 .bind-output { padding: 0 clamp(0px, 1.5vw, 22px) 0 0; }
 .bind-frame, .sample-stage {
+  position: relative;
   margin-block: 17px;
   border-radius: 14px;
   overflow: hidden;
@@ -623,6 +624,15 @@ h3 { font-size: 21px; font-weight: 640; line-height: 1.25; letter-spacing: -.025
   place-items: center;
 }
 #bind-image, #sample-image { display: block; width: 100%; height: 100%; }
+.pending :is(#bind-image, #sample-image, #boxes) { opacity: 0; }
+.image-status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #e3e5ff;
+  font: 500 13px var(--mono);
+}
 #bind-image, .pixelated #sample-image, #bind-samples img { image-rendering: pixelated; }
 #bind-samples { display: flex; gap: 10px; }
 #bind-samples button {

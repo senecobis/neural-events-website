@@ -6,6 +6,51 @@
   delete window.eventExamples;
   const imagePath = (sample, map) => 'static/data/examples/' + sample.file + (map ? '-map' : '') + '.webp';
 
+  // Give each recording its own image. Reusing one <img> and changing its src
+  // can leave the previous scene beneath new annotations while the next loads.
+  function gallery(id) {
+    let current = byId(id);
+    const panel = current.parentElement;
+    const images = new Map([[current.getAttribute('src'), current]]);
+    const status = document.createElement('span');
+    status.className = 'image-status';
+    status.setAttribute('role', 'status');
+    panel.append(status);
+
+    function update() {
+      const loaded = current.complete && current.naturalWidth > 0;
+      panel.classList.toggle('pending', !loaded);
+      status.hidden = loaded;
+      status.textContent = loaded ? '' : current.complete ? 'Recording unavailable' : 'Loading…';
+    }
+    function get(sample, map) {
+      const path = imagePath(sample, map);
+      if (!images.has(path)) {
+        const img = new Image(sample.width, sample.height);
+        img.id = id;
+        img.onload = img.onerror = () => {
+          if (!img.naturalWidth) images.delete(path);
+          if (img === current) update();
+        };
+        images.set(path, img);
+        img.src = path;
+      }
+      return images.get(path);
+    }
+    current.onload = current.onerror = update;
+    return (sample, map, label) => {
+      const next = get(sample, map);
+      next.alt = label;
+      if (next !== current) {
+        current.replaceWith(next);
+        current = next;
+      }
+      update();
+    };
+  }
+  const bindImage = gallery('bind-image');
+  const sampleImage = gallery('sample-image');
+
   function buttons(id, change) {
     const group = byId(id);
     const items = [...group.querySelectorAll('button')];
@@ -62,9 +107,7 @@
   }
 
   function showInput() {
-    const img = byId('bind-image');
-    img.alt = input.name + (showCodes ? ', dominant code per active patch' : ', accumulated event polarities');
-    img.src = imagePath(input, showCodes);
+    bindImage(input, showCodes, input.name + (showCodes ? ', dominant code per active patch' : ', accumulated event polarities'));
     byId('bind-count').textContent = showCodes ? number(input.patches) + ' patches' : number(input.events) + ' events';
   }
   function showPrediction() {
@@ -182,15 +225,11 @@
   function showExample() {
     const examples = samples[key];
     const sample = examples[sampleIndex];
-    const img = byId('sample-image');
     const features = key === 'evdet';
     const predicted = layer.value === 'predictions' && !!sample.predictions;
     const items = layer.value === 'off' ? [] : predicted ? sample.predictions : (sample.boxes || []);
     const view = features ? 'Features' : 'Neural codes';
-    img.alt = sample.name + ', ' + (map ? view.toLowerCase() : 'event polarities');
-    img.width = sample.width;
-    img.height = sample.height;
-    img.src = imagePath(sample, map);
+    sampleImage(sample, map, sample.name + ', ' + (map ? view.toLowerCase() : 'event polarities'));
     frame.style.setProperty('--sensor', sample.width / sample.height);
     frame.classList.toggle('pixelated', map || sample.width < 640);
     byId('map-label').textContent = view;
